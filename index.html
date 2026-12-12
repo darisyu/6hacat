@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>六合商店｜塑膠袋・提袋・免洗餐具・購物袋・垃圾袋</title>
+    <!-- 引入 Tailwind CSS 與 Google Fonts Noto Sans TC -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        tiger: {
+                            navy: '#1E3A8A',
+                            blue: '#2563EB',
+                            sky: '#EFF6FF',
+                            orange: '#F97316',
+                            orangeHover: '#EA580C',
+                            yellow: '#FACC15',
+                            yellowLight: '#FEF9C3',
+                            bg: '#F8FAFC'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 隱藏橫向捲軸但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 移除數字輸入框預設上下箭頭 */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* 抽屜與彈窗平滑動畫 */
+        .drawer-enter {
+            transform: translateY(100%);
+        }
+        .drawer-active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-tiger-bg text-slate-800 antialiased pb-28 select-none">
+
+    <!-- 頂部品牌 Header -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-tiger-navy via-blue-800 to-tiger-blue text-white shadow-md">
+        <div class="max-w-2xl mx-auto px-4 pt-3 pb-3">
+            <div class="flex items-center justify-between gap-2">
+                <!-- 左側：商店圖示 SVG + 店名標題（連續點擊5下可開啟老闆後台） -->
+                <div onclick="handleLogoSecretTap()" class="flex items-center gap-3 cursor-pointer active:opacity-90">
+                    <div class="w-12 h-12 rounded-full bg-tiger-yellow p-1.5 shadow-inner flex-shrink-0 flex items-center justify-center border-2 border-white">
+                        <!-- 六合商店專屬包裝購物袋與餐具圖示 SVG -->
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <!-- 提袋提把 -->
+                            <path d="M35 32 V22 C35 14, 65 14, 65 22 V32" fill="none" stroke="#1E3A8A" stroke-width="6" stroke-linecap="round"/>
+                            <!-- 購物袋主體 -->
+                            <rect x="20" y="30" width="60" height="54" rx="10" fill="#F97316" stroke="#1E3A8A" stroke-width="4"/>
+                            <!-- 袋身亮色裝飾 -->
+                            <path d="M24 42 H76" stroke="#FDE047" stroke-width="4" stroke-linecap="round"/>
+                            <!-- 微笑標誌 -->
+                            <circle cx="40" cy="56" r="3.5" fill="#1E3A8A"/>
+                            <circle cx="60" cy="56" r="3.5" fill="#1E3A8A"/>
+                            <path d="M41 65 Q50 74 59 65" fill="none" stroke="#1E3A8A" stroke-width="3.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-xl font-black tracking-wide text-white">六合商店</h1>
+                            <span class="bg-tiger-yellow text-tiger-navy text-xs font-extrabold px-2 py-0.5 rounded-full shadow-sm">批發・零售</span>
+                        </div>
+                        <p class="text-xs text-blue-100 mt-0.5 font-medium leading-tight">塑膠袋・提袋・免洗餐具・購物袋・垃圾袋</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 即時搜尋列 -->
+            <div class="mt-3 relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    oninput="handleSearch(this.value)"
+                    placeholder="搜尋品名、規格（如：一斤、六兩、520）或編號..." 
+                    class="w-full bg-white text-slate-800 placeholder-slate-400 pl-10 pr-10 py-2.5 rounded-2xl text-base font-medium shadow-inner focus:outline-none focus:ring-2 focus:ring-tiger-yellow"
+                >
+                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-circle-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 橫向滑動分類膠囊 (Category Tabs) -->
+        <div class="bg-white border-b border-slate-200">
+            <div id="categoryTabs" class="max-w-2xl mx-auto px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <!-- 由 JavaScript 動態渲染分類按鈕 -->
+            </div>
+        </div>
+    </header>
+
+    <!-- 公告與快捷操作提示條 -->
+    <div class="max-w-2xl mx-auto px-4 pt-3">
+        <div class="bg-tiger-sky border border-blue-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-sm text-tiger-navy">
+            <div class="flex items-center gap-2">
+                <span class="bg-tiger-orange text-white font-bold px-2 py-0.5 rounded-lg text-xs">採購提示</span>
+                <span class="font-medium">點擊「數量數字」可直接輸入大宗包數！</span>
+            </div>
+            <span id="productCountBadge" class="text-blue-700 font-bold whitespace-nowrap ml-2">共 0 項</span>
+        </div>
+    </div>
+
+    <!-- 商品列表主區塊 -->
+    <main class="max-w-2xl mx-auto px-4 pt-3">
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- 由 JavaScript 動態渲染商品卡片 -->
+        </div>
+
+        <!-- 無搜尋結果提示 -->
+        <div id="emptyState" class="hidden text-center py-14 px-4">
+            <div class="w-16 h-16 bg-blue-100 text-tiger-blue rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-700">找不到符合的商品</h3>
+            <p class="text-sm text-slate-500 mt-1">試試看搜尋其他關鍵字，例如「耐熱袋」、「提袋」或「一斤」</p>
+            <button onclick="resetFilters()" class="mt-4 bg-tiger-blue text-white font-bold px-5 py-2 rounded-xl shadow hover:bg-tiger-navy transition">
+                顯示全部商品
+            </button>
+        </div>
+    </main>
+
+    <!-- 底部懸浮購物車結帳列 -->
+    <div id="floatingCartBar" class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] px-4 py-3 transition-transform duration-300">
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+            <div onclick="openCartDrawer()" class="flex items-center gap-3 cursor-pointer flex-1">
+                <div class="relative bg-tiger-navy text-white w-12 h-12 rounded-2xl flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-cart-shopping text-xl"></i>
+                    <span id="cartTotalQtyBadge" class="absolute -top-2 -right-2 bg-tiger-orange text-white text-xs font-black min-w-[24px] h-6 px-1.5 rounded-full flex items-center justify-center border-2 border-white shadow">
+                        0
+                    </span>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500 font-medium">預估訂單總金額</div>
+                    <div class="text-xl font-black text-tiger-navy leading-tight">
+                        NT$ <span id="cartTotalPrice">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="openCartDrawer()" id="openCartBtn" class="bg-tiger-orange hover:bg-tiger-orangeHover active:scale-95 text-white font-extrabold text-base px-5 py-3 rounded-2xl shadow-lg shadow-orange-500/30 flex items-center gap-2 transition">
+                <span>查看清單 / 下單</span>
+                <i class="fa-solid fa-chevron-up text-sm"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 購物車明細抽屜 (Bottom Drawer) -->
+    <div id="cartDrawerBackdrop" onclick="closeCartDrawer()" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs hidden transition-opacity"></div>
+    <div id="cartDrawer" class="fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-3xl shadow-2xl max-w-2xl mx-auto max-h-[90vh] flex flex-col transform translate-y-full transition-transform duration-300 ease-out">
+        <!-- 抽屜頂部把手指引與標題 -->
+        <div class="px-5 pt-3 pb-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/80 rounded-t-3xl">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-6 bg-tiger-orange rounded-full"></span>
+                <h2 class="text-lg font-black text-tiger-navy">確認採購清單</h2>
+                <span id="drawerItemCount" class="text-xs font-bold bg-blue-100 text-tiger-blue px-2.5 py-0.5 rounded-full">0 項商品</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="confirmClearCart()" class="text-xs text-slate-400 hover:text-red-500 font-medium px-2 py-1 rounded-lg">
+                    <i class="fa-solid fa-trash-can mr-1"></i>清空
+                </button>
+                <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-slate-200/80 text-slate-600 flex items-center justify-center hover:bg-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 抽屜可捲動內容區 -->
+        <div class="overflow-y-auto px-5 py-4 space-y-5 flex-1">
+            <!-- 已選商品清單 -->
+            <div id="cartItemsContainer" class="space-y-2.5">
+                <!-- 動態渲染已購項目 -->
+            </div>
+
+            <!-- 顧客訂購資訊表單 -->
+            <div id="orderFormSection" class="bg-tiger-sky/70 border border-blue-200/80 rounded-2xl p-4 space-y-3.5">
+                <h3 class="text-sm font-black text-tiger-navy flex items-center gap-1.5">
+                    <i class="fa-solid fa-address-card text-tiger-blue"></i>
+                    填寫訂購人資訊（方便老闆備貨與聯繫）
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            店家 / 顧客稱呼 <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="customerName" 
+                            placeholder="例如：373右豬、文龍、陳小姐" 
+                            class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-medium focus:outline-none focus:border-tiger-blue focus:ring-2 focus:ring-blue-200"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            聯絡電話 / 聯絡方式 <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="tel" 
+                            id="customerPhone" 
+                            placeholder="例如：0912-345-678 或 攤位/LINE名稱" 
+                            class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-medium focus:outline-none focus:border-tiger-blue focus:ring-2 focus:ring-blue-200"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">取貨 / 配送方式</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="deliveryMethod" value="店面自取" checked class="peer sr-only">
+                            <div class="text-center py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm peer-checked:border-tiger-blue peer-checked:bg-blue-50 peer-checked:text-tiger-navy transition">
+                                <i class="fa-solid fa-store mr-1"></i>店面自取
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="deliveryMethod" value="周邊外送" class="peer sr-only">
+                            <div class="text-center py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm peer-checked:border-tiger-blue peer-checked:bg-blue-50 peer-checked:text-tiger-navy transition">
+                                <i class="fa-solid fa-truck-fast mr-1"></i>周邊外送
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">備註事項（選填）</label>
+                    <input 
+                        type="text" 
+                        id="orderNote" 
+                        placeholder="例如：下午兩點前送、需要開收據、放攤位旁" 
+                        class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-tiger-blue focus:ring-2 focus:ring-blue-200"
+                    >
+                </div>
+            </div>
+        </div>
+
+        <!-- 抽屜底部雙軌 LINE 送出按鈕區 -->
+        <div class="p-4 bg-white border-t border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+                <span class="text-sm font-bold text-slate-600">訂單合計（共 <span id="drawerTotalQty">0</span> 件）</span>
+                <span class="text-2xl font-black text-tiger-orange">NT$ <span id="drawerTotalPrice">0</span></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- 按鈕 1：一鍵複製訂單明細 -->
+                <button onclick="copyOrderToClipboard()" class="w-full bg-tiger-navy hover:bg-blue-900 active:scale-98 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 text-base transition">
+                    <i class="fa-regular fa-copy text-lg"></i>
+                    <span>一鍵複製訂單明細</span>
+                </button>
+
+                <!-- 按鈕 2：直接開啟 LINE 傳送訂單 -->
+                <button onclick="sendOrderViaLine()" class="w-full bg-[#06C755] hover:bg-[#05b34c] active:scale-98 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg shadow-green-500/25 flex items-center justify-center gap-2 text-base transition">
+                    <i class="fa-brands fa-line text-xl"></i>
+                    <span>直接開啟 LINE 傳送</span>
+                </button>
+            </div>
+            <p class="text-[11px] text-center text-slate-400">
+                點擊傳送將自動帶入訂單並複製文字，請在 LINE 中選擇「六合商店」發送即可
+            </p>
+        </div>
+    </div>
+
+    <!-- 老闆後台：更新進銷存 JSON 彈窗（透過連續點擊店名 LOGO 5 下開啟） -->
+    <div id="adminModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-tiger-yellow text-tiger-navy flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <h3 class="text-lg font-black text-tiger-navy">老闆更新商品與庫存</h3>
+                </div>
+                <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 密碼驗證區塊 -->
+            <div id="adminAuthSection" class="space-y-3">
+                <p class="text-sm text-slate-600">請輸入管理密碼以匯入最新的「進銷存備份 .json」檔案：</p>
+                <div class="flex gap-2">
+                    <input type="password" inputmode="numeric" id="adminPasswordInput" onkeydown="if(event.key==='Enter') verifyAdminPassword()" placeholder="請輸入管理密碼" class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-base focus:outline-none focus:border-tiger-blue">
+                    <button type="button" onclick="verifyAdminPassword()" class="bg-tiger-blue text-white font-bold px-5 py-2 rounded-xl hover:bg-tiger-navy active:scale-95 transition">驗證</button>
+                </div>
+            </div>
+
+            <!-- 匯入 JSON 區塊（驗證後顯示） -->
+            <div id="adminUploadSection" class="hidden space-y-4">
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5 text-xs text-slate-700 space-y-1">
+                    <div class="font-bold text-tiger-navy"><i class="fa-solid fa-circle-info mr-1"></i>自動資料清洗規則已啟用：</div>
+                    <p>• 自動讀取備份檔內的 <code class="font-bold">p</code> 商品陣列</p>
+                    <p>• 自動排除「自訂金額」、「進貨折扣」與售價 0 元品項</p>
+                    <p>• 自動為 260 / 780 / 850 紙碗標註「含蓋」</p>
+                </div>
+
+                <label class="block w-full border-2 border-dashed border-tiger-blue/50 hover:border-tiger-blue bg-slate-50 hover:bg-blue-50/50 rounded-2xl p-5 text-center cursor-pointer transition">
+                    <i class="fa-solid fa-file-arrow-up text-3xl text-tiger-blue mb-2"></i>
+                    <div class="text-sm font-bold text-tiger-navy">點擊選擇進銷存備份檔 (.json)</div>
+                    <div class="text-xs text-slate-400 mt-1">例如：進銷存備份-2026-12-12.json</div>
+                    <input type="file" id="jsonFileInput" accept=".json" onchange="handleJsonUpload(event)" class="hidden">
+                </label>
+
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                    <span id="dataSourceStatus" class="text-slate-500">目前使用：系統內建備份資料</span>
+                    <button onclick="resetToDefaultData()" class="text-red-500 hover:underline font-medium">還原預設資料</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂 Toast 提示訊息框（取代 alert） -->
+    <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div id="toastContent" class="bg-slate-900/95 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2.5 max-w-[90vw]">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-tiger-yellow text-base"></i>
+            <span id="toastText">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- 自訂清空購物車確認 Modal（取代 confirm） -->
+    <div id="confirmModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-500 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-black text-slate-800">確定要清空購物車？</h3>
+                <p class="text-xs text-slate-500 mt-1">已選擇的商品數量將會全部歸零</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200">取消</button>
+                <button onclick="executeClearCart()" class="py-2.5 rounded-xl bg-red-500 text-white font-bold text-sm hover:bg-red-600">確定清空</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 內建進銷存備份資料（來源：進銷存備份-2026-12-12.json）
+        // ==========================================
+        const DEFAULT_RAW_PRODUCTS = [
+            {"bc":"PPB004","cat":"宏碁耐熱袋","cost":37.7,"grp":"袋子類","o":1,"price":45,"spec":"四兩","id":"mx1c5lb4r4gu","stock":78},
+            {"bc":"PPB006","cat":"宏碁耐熱袋","cost":37.7,"grp":"袋子類","o":2,"price":45,"spec":"六兩","id":"mx1c5lb45kqv","stock":302},
+            {"bc":"PPB005","cat":"宏碁耐熱袋","cost":37.7,"grp":"袋子類","o":3,"price":45,"spec":"半斤","id":"mx1c5lb41r6j","stock":294},
+            {"bc":"PPB1","cat":"宏碁耐熱袋","cost":37.7,"grp":"袋子類","o":4,"price":45,"spec":"一斤","id":"mx1c5lb4x9ua","stock":300},
+            {"bc":"PPB2","cat":"宏碁耐熱袋","cost":37.7,"grp":"袋子類","o":5,"price":45,"spec":"兩斤","id":"mx1c5lb4dkc8","stock":139},
+            {"bc":"PPB3","cat":"宏碁耐熱袋","cost":37.7,"grp":"袋子類","o":6,"price":45,"spec":"三斤","id":"mx1c5lb4oh0g","stock":215},
+            {"bc":"PPB5","cat":"宏碁耐熱袋","cost":37.7,"grp":"袋子類","o":7,"price":45,"spec":"五斤","id":"mx1c5lb4k8wb","stock":79},
+            {"bc":"PPB10","cat":"宏碁耐熱袋","cost":37.7,"grp":"袋子類","o":8,"price":45,"spec":"10斤","id":"mx1c5lb4h90z","stock":78},
+            {"bc":"HDBL006","cat":"龍頭條紋提袋","cost":25.8,"grp":"袋子類","o":9,"price":35,"spec":"六兩","id":"mx1cte522ixh","stock":158},
+            {"bc":"HDBL005","cat":"龍頭條紋提袋","cost":26.3,"grp":"袋子類","o":10,"price":35,"spec":"半斤","id":"mx1cte52ee8o","stock":78},
+            {"bc":"HDBL1","cat":"龍頭條紋提袋","cost":26.3,"grp":"袋子類","o":11,"price":35,"spec":"一斤","id":"mx1cte52yfy8","stock":67},
+            {"bc":"HDBL2","cat":"龍頭條紋提袋","cost":26.3,"grp":"袋子類","o":12,"price":35,"spec":"兩斤","id":"mx1cte52x8ku","stock":77},
+            {"bc":"HDBL3","cat":"龍頭條紋提袋","cost":27.4,"grp":"袋子類","o":13,"price":35,"spec":"三斤","id":"mx1cte52i40i","stock":195},
+            {"bc":"HDBL4","cat":"龍頭條紋提袋","cost":27.4,"grp":"袋子類","o":14,"price":35,"spec":"四斤","id":"mx1cte52gaic","stock":126},
+            {"bc":"HDBL5","cat":"龍頭條紋提袋","cost":27.4,"grp":"袋子類","o":15,"price":35,"spec":"五斤","id":"mx1cte52m5xe","stock":236},
+            {"bc":"HDBL7","cat":"龍頭條紋提袋","cost":27.4,"grp":"袋子類","o":16,"price":70,"spec":"七斤（2入）","id":"mx1cut2mg7kb","stock":43},
+            {"bc":"HDBL10","cat":"龍頭條紋提袋","cost":27.4,"grp":"袋子類","o":17,"price":70,"spec":"10斤（2入）","id":"mx1cw96uhakr","stock":159},
+            {"bc":"HDBL15","cat":"龍頭條紋提袋","cost":27.4,"grp":"袋子類","o":18,"price":70,"spec":"15斤（2入）","id":"mx1cwog4nzi1","stock":156},
+            {"bc":"A00001","cat":"龍頭條紋提袋","cost":19.4,"grp":"袋子類","o":19,"price":35,"spec":"半斤香袋","id":"mx47cgi3zb3f","stock":0},
+            {"bc":"A00002","cat":"龍頭條紋提袋","combo":[{"id":"mx47cgi4t1g0","q":2}],"cost":28.4,"grp":"袋子類","o":20,"price":75,"spec":"1斤香袋","id":"mx47cgi4t1g0","stock":78},
+            {"bc":"A00003","cat":"龍頭條紋提袋","combo":[{"id":"mx47cgi47km3","q":2}],"cost":28.4,"grp":"袋子類","o":21,"price":75,"spec":"2斤鮮花袋","id":"mx47cgi47km3","stock":78},
+            {"bc":"HDB004","cat":"白色提袋","cost":26.5,"grp":"袋子類","o":22,"price":35,"spec":"四兩","id":"mx1bchozkmac","stock":76},
+            {"bc":"HDB006","cat":"白色提袋","cost":26.5,"grp":"袋子類","o":23,"price":35,"spec":"六兩","id":"mx1bchozxf77","stock":79},
+            {"bc":"HDB005","cat":"白色提袋","cost":26.5,"grp":"袋子類","o":24,"price":35,"spec":"半斤","id":"mx1bchozvwt4","stock":74},
+            {"bc":"HDB1","cat":"白色提袋","cost":26.5,"grp":"袋子類","o":25,"price":35,"spec":"一斤","id":"mx1bchoz25cb","stock":79},
+            {"bc":"HDB2","cat":"白色提袋","cost":26.5,"grp":"袋子類","o":26,"price":35,"spec":"兩斤","id":"mx1bchoz5iu0","stock":80},
+            {"bc":"HDB3","cat":"白色提袋","cost":26.5,"grp":"袋子類","o":27,"price":35,"spec":"三斤","id":"mx1bchozz5ad","stock":149},
+            {"bc":"HDB4","cat":"白色提袋","cost":26.5,"grp":"袋子類","o":28,"price":35,"spec":"四斤","id":"mx1bchozhscz","stock":80},
+            {"bc":"HDB5","cat":"白色提袋","cost":26.5,"grp":"袋子類","o":29,"price":35,"spec":"五斤","id":"mx1bchozgcp8","stock":80},
+            {"bc":"HDBF004","cat":"龍頭白花白色提袋","cost":26.5,"grp":"袋子類","o":30,"price":35,"spec":"四兩(久豐）","id":"mx1kosmzfw7m","stock":-6},
+            {"bc":"HDBF006","cat":"龍頭白花白色提袋","cost":26.5,"grp":"袋子類","o":31,"price":35,"spec":"六兩","id":"mx1kosmzibu9","stock":2},
+            {"bc":"HDBF05","cat":"龍頭白花白色提袋","cost":26.3,"grp":"袋子類","o":32,"price":35,"spec":"半斤","id":"mx1kwoszwrlq","stock":160},
+            {"bc":"HDBF1","cat":"龍頭白花白色提袋","cost":26.5,"grp":"袋子類","o":33,"price":35,"spec":"一斤","id":"mx1kosmzeu4e","stock":-4},
+            {"bc":"HDBF2","cat":"龍頭白花白色提袋","cost":26.5,"grp":"袋子類","o":34,"price":35,"spec":"兩斤","id":"mx1kosmzrxmy","stock":0},
+            {"bc":"HDBF3","cat":"龍頭白花白色提袋","cost":26.3,"grp":"袋子類","o":35,"price":35,"spec":"三斤","id":"mx1kosn00ceu","stock":75},
+            {"bc":"HDBF5","cat":"龍頭白花白色提袋","cost":26.5,"grp":"袋子類","o":36,"price":35,"spec":"五斤","id":"mx1kosn00s0o","stock":0},
+            {"bc":"","cat":"透明袋","cost":34.5,"grp":"袋子類","o":37,"price":45,"spec":"3兩","id":"mx417wrejnq1","stock":-3},
+            {"bc":"PEB004","cat":"透明袋","cost":34.5,"grp":"袋子類","o":38,"price":45,"spec":"四兩","id":"mx1cevvfkk0l","stock":80},
+            {"bc":"PEB006","cat":"透明袋","cost":34.5,"grp":"袋子類","o":39,"price":45,"spec":"六兩","id":"mx1cevvfxlxe","stock":80},
+            {"bc":"PEB005","cat":"透明袋","cost":34.5,"grp":"袋子類","o":40,"price":45,"spec":"半斤","id":"mx1cevvfoks6","stock":71},
+            {"bc":"PEB1","cat":"透明袋","cost":34.5,"grp":"袋子類","o":41,"price":45,"spec":"一斤","id":"mx1cevvfvbtu","stock":55},
+            {"bc":"PEB2","cat":"透明袋","cost":34.5,"grp":"袋子類","o":42,"price":45,"spec":"兩斤","id":"mx1cevvf2asf","stock":73},
+            {"bc":"PEB3","cat":"透明袋","cost":34.5,"grp":"袋子類","o":43,"price":45,"spec":"三斤","id":"mx1cevvfxnoc","stock":79},
+            {"bc":"PEB4","cat":"透明袋","cost":34.5,"grp":"袋子類","o":44,"price":45,"spec":"四斤","id":"mx1cevvfdtpp","stock":80},
+            {"bc":"PEB5","cat":"透明袋","cost":34.5,"grp":"袋子類","o":45,"price":45,"spec":"五斤","id":"mx1cevvfx0lf","stock":80},
+            {"bc":"PEB7","cat":"透明袋","cost":34.5,"grp":"袋子類","o":46,"price":45,"spec":"七斤","id":"mx1cevvf3mxf","stock":80},
+            {"bc":"PEB10","cat":"透明袋","cost":34.5,"grp":"袋子類","o":47,"price":45,"spec":"10斤","id":"mx1cevvfj5ps","stock":80},
+            {"bc":"PEB15","cat":"透明袋","cost":34.5,"grp":"袋子類","o":48,"price":45,"spec":"15斤","id":"mx1cfxhx1gni","stock":0},
+            {"bc":"PEB20","cat":"透明袋","cost":34.5,"grp":"袋子類","o":49,"price":45,"spec":"20斤","id":"mx1cgfurikgx","stock":80},
+            {"bc":"HDBC004","cat":"宏碁有色提袋","cost":26.5,"grp":"袋子類","o":50,"price":35,"spec":"四兩","id":"mx1cqtc56m75","stock":80},
+            {"bc":"HDBC006","cat":"宏碁有色提袋","cost":26.5,"grp":"袋子類","o":51,"price":35,"spec":"六兩","id":"mx1cqtc5h9nf","stock":61},
+            {"bc":"HDBC005","cat":"宏碁有色提袋","cost":26.5,"grp":"袋子類","o":52,"price":35,"spec":"半斤","id":"mx1cqtc5pgk4","stock":79},
+            {"bc":"HDBC1","cat":"宏碁有色提袋","cost":26.5,"grp":"袋子類","o":53,"price":35,"spec":"一斤","id":"mx1cqtc584dy","stock":70},
+            {"bc":"HDBC2","cat":"宏碁有色提袋","cost":26.5,"grp":"袋子類","o":54,"price":35,"spec":"兩斤","id":"mx1cqtc58104","stock":80},
+            {"bc":"HDBC3","cat":"宏碁有色提袋","cost":26.5,"grp":"袋子類","o":55,"price":35,"spec":"三斤","id":"mx1cqtc5sn56","stock":75},
+            {"bc":"HDBC5","cat":"宏碁有色提袋","cost":26.5,"grp":"袋子類","o":56,"price":35,"spec":"五斤","id":"mx1cqtc5afhz","stock":77},
+            {"bc":"PPB5P006","cat":"宏碁捲筒袋","cost":188.5,"grp":"袋子類","o":57,"price":230,"spec":"六兩","id":"mx1d1oqnshc9","stock":79},
+            {"bc":"PPB5P005","cat":"宏碁捲筒袋","cost":188.5,"grp":"袋子類","o":58,"price":230,"spec":"半斤","id":"mx1d1oqnui2y","stock":159},
+            {"bc":"PPB5P1","cat":"宏碁捲筒袋","cost":188.5,"grp":"袋子類","o":59,"price":230,"spec":"一斤","id":"mx1d1oqn5kr6","stock":101},
+            {"bc":"PPB5P2","cat":"宏碁捲筒袋","cost":188.5,"grp":"袋子類","o":60,"price":230,"spec":"兩斤","id":"mx1d1oqnaxik","stock":88},
+            {"bc":"PPB5P3","cat":"宏碁捲筒袋","cost":188.5,"grp":"袋子類","o":61,"price":230,"spec":"三斤","id":"mx1d1oqnlhim","stock":79},
+            {"bc":"PPB5P4","cat":"宏碁捲筒袋","cost":0,"grp":"袋子類","o":62,"price":0,"spec":"四斤","id":"mx1d1oqntehi","stock":80},
+            {"bc":"PPB5P5","cat":"宏碁捲筒袋","cost":188.5,"grp":"袋子類","o":63,"price":230,"spec":"五斤","id":"mx1d1oqnea2w","stock":80},
+            {"bc":"PPB5P10","cat":"宏碁捲筒袋","cost":188.5,"grp":"袋子類","o":64,"price":230,"spec":"10斤","id":"mx1d1oqn9pny","stock":99},
+            {"bc":"PPBTQ07","cat":"童坤捲筒垃圾袋","cost":71,"grp":"袋子類","o":65,"price":80,"spec":"7斤","id":"mx1dzhxya6ge","stock":106},
+            {"bc":"PPBTQ10","cat":"童坤捲筒垃圾袋","cost":71,"grp":"袋子類","o":66,"price":110,"spec":"10斤","id":"mx1dzhxz0rwn","stock":108},
+            {"bc":"PPBTQ15","cat":"童坤捲筒垃圾袋","cost":71,"grp":"袋子類","o":67,"price":110,"spec":"15斤","id":"mx1dzhxzsoby","stock":106},
+            {"bc":"PPBTQ20","cat":"童坤捲筒垃圾袋","cost":71,"grp":"袋子類","o":68,"price":110,"spec":"20斤","id":"mx1dzhxzzepg","stock":107},
+            {"bc":"PPBTQ30","cat":"童坤捲筒垃圾袋","cost":71,"grp":"袋子類","o":69,"price":110,"spec":"30斤","id":"mx1dzhxzucc5","stock":105},
+            {"bc":"","cat":"環保垃圾袋","cost":50,"grp":"袋子類","o":70,"price":70,"spec":"小","id":"mx1j85ef6g2k","stock":-1},
+            {"bc":"","cat":"環保垃圾袋","cost":50,"grp":"袋子類","o":71,"price":70,"spec":"中","id":"mx1j85efc9ns","stock":-2},
+            {"bc":"","cat":"環保垃圾袋","cost":50,"grp":"袋子類","o":72,"price":70,"spec":"大","id":"mx1j85efiz36","stock":-2},
+            {"bc":"","cat":"環保垃圾袋","cost":50,"grp":"袋子類","o":73,"price":70,"spec":"特大","id":"mx1j85eg5cvz","stock":0},
+            {"bc":"","cat":"夾鏈袋","cost":13,"grp":"袋子類","o":74,"price":18,"spec":"0號","id":"mx1iyep105yo","stock":220},
+            {"bc":"","cat":"夾鏈袋","cost":13,"grp":"袋子類","o":75,"price":18,"spec":"1號","id":"mx1iyep1kiui","stock":180},
+            {"bc":"","cat":"夾鏈袋","cost":15,"grp":"袋子類","o":76,"price":20,"spec":"2號","id":"mx1iyep11sxm","stock":189},
+            {"bc":"","cat":"夾鏈袋","cost":12,"grp":"袋子類","o":77,"price":25,"spec":"3號","id":"mx1iyep1mt9b","stock":102},
+            {"bc":"","cat":"夾鏈袋","cost":16,"grp":"袋子類","o":78,"price":30,"spec":"4號","id":"mx1iyep1npy6","stock":42},
+            {"bc":"","cat":"夾鏈袋","cost":20,"grp":"袋子類","o":79,"price":40,"spec":"5號","id":"mx1iyep1r9i6","stock":58},
+            {"bc":"","cat":"夾鏈袋","cost":21,"grp":"袋子類","o":80,"price":50,"spec":"6號","id":"mx1iyep1h9gw","stock":3},
+            {"bc":"","cat":"夾鏈袋","cost":42,"grp":"袋子類","o":81,"price":55,"spec":"7號","id":"mx1iyep1mccv","stock":15},
+            {"bc":"","cat":"夾鏈袋","cost":62,"grp":"袋子類","o":82,"price":80,"spec":"8號","id":"mx1iyep121nc","stock":4},
+            {"bc":"","cat":"夾鏈袋","cost":72,"grp":"袋子類","o":83,"price":100,"spec":"9號","id":"mx1iyep1vike","stock":5},
+            {"bc":"","cat":"夾鏈袋","cost":85,"grp":"袋子類","o":84,"price":120,"spec":"10號","id":"mx1iyep12bbi","stock":11},
+            {"bc":"","cat":"夾鏈袋","cost":100,"grp":"袋子類","o":85,"price":120,"spec":"11號","id":"mx1iyep118zx","stock":2},
+            {"bc":"","cat":"迷迷耐熱（其他）","cost":41,"grp":"袋子類","o":86,"price":60,"spec":"4兩","id":"mx2n78qz1wdq","stock":49},
+            {"bc":"","cat":"迷迷耐熱（其他）","cost":41,"grp":"袋子類","o":87,"price":60,"spec":"手提4兩","id":"mx2n78r0ia7x","stock":0},
+            {"bc":"","cat":"迷迷耐熱（其他）","cost":15,"grp":"袋子類","o":88,"price":30,"spec":"3杯袋","id":"mx43s677ern4","stock":0},
+            {"bc":"","cat":"迷迷耐熱（其他）","cost":19,"grp":"袋子類","o":89,"price":30,"spec":"2杯袋","id":"mx43s678zmtz","stock":-1},
+            {"bc":"","cat":"迷迷耐熱（其他）","cost":15.2,"grp":"袋子類","o":90,"price":30,"spec":"1杯袋","id":"mx43xjeu3d85","stock":-1},
+            {"bc":"4710945490014","cat":"大地垃圾袋","cost":65,"grp":"袋子類","o":91,"price":85,"spec":"S15L43*56cm","id":"mx2nt8vc48x2","stock":119},
+            {"bc":"4710945490021","cat":"大地垃圾袋","cost":65,"grp":"袋子類","o":92,"price":85,"spec":"M20L53*63cm","id":"mx2nt8veqyoa","stock":158},
+            {"bc":"710945490038","cat":"大地垃圾袋","cost":65,"grp":"袋子類","o":93,"price":85,"spec":"L45L65*80cm","id":"mx2nt8vej0o1","stock":120},
+            {"bc":"PTX2H","cat":"透明盒","cost":73,"grp":"","o":94,"price":90,"spec":"2h","id":"mx1f1n66ejvs","stock":18},
+            {"bc":"PTX3H","cat":"透明盒","cost":92.5,"grp":"","o":95,"price":120,"spec":"3h","id":"mx1f1n66pfy5","stock":22},
+            {"bc":"PTX5H","cat":"透明盒","cost":136,"grp":"","o":96,"price":175,"spec":"5h","id":"mx1f1n66txlz","stock":15},
+            {"bc":"PTX6H","cat":"透明盒","cost":146,"grp":"","o":97,"price":190,"spec":"6h","id":"mx1f1n66pyj5","stock":14},
+            {"bc":"du10","cat":"透明盒","cost":0,"grp":"","o":98,"price":25,"spec":"水餃盒10入","id":"mx8iwpubkewe","stock":3},
+            {"bc":"PCUPM","cat":"紙杯","cost":22.5,"grp":"","o":99,"price":40,"spec":"中205","id":"mx1hqk9o2qt5","stock":36},
+            {"bc":"PCUPL","cat":"紙杯","cost":45,"grp":"","o":100,"price":55,"spec":"大270","id":"mx1hqk9o3spg","stock":20},
+            {"bc":"","cat":"紙杯","cost":20,"grp":"","o":101,"price":25,"spec":"試飲","id":"mx6v7yyrn0iq","stock":35},
+            {"bc":"TYPE0","cat":"膠帶","cost":30,"o":102,"price":35,"spec":"透明","id":"mx1hrnxh7txu","stock":13},
+            {"bc":"","cat":"杯袋","cost":25,"grp":"袋子類","o":103,"price":30,"spec":"一杯","id":"mx9u3eojojlj","stock":70},
+            {"bc":"","cat":"杯袋","cost":25,"grp":"袋子類","o":104,"price":30,"spec":"兩杯","id":"mx9u3eokofzi","stock":0},
+            {"bc":"","cat":"杯袋","cost":25,"grp":"袋子類","o":105,"price":30,"spec":"三杯","id":"mx9u3eok26kl","stock":0},
+            {"bc":"SP1","cat":"湯匙","cost":19.5,"o":106,"price":35,"spec":"一條","id":"mx1hs8w2p27n","stock":24},
+            {"bc":"HASEI","cat":"筷子","cost":22,"o":107,"price":30,"spec":"一包（件/30包）","id":"mx1hsw7139e3","stock":17},
+            {"bc":"PEPC320","cat":"紙碗","combo":[{"id":"mx420peoybqk","q":1}],"cost":30,"o":108,"price":130,"spec":"260","id":"mx1hua0c8tza","stock":20},
+            {"bc":"PEPC520","cat":"紙碗","cost":45,"o":109,"price":110,"spec":"520","id":"mx1hua0cj26g","stock":18},
+            {"bc":"PEPC800","cat":"紙碗","combo":[{"id":"mx420peo99u4","q":1}],"cost":57.5,"o":110,"price":130,"spec":"780","id":"mx1hua0cb611","stock":12},
+            {"bc":"PEPC880","cat":"紙碗","combo":[{"id":"mx420peo99u4","q":1}],"cost":57.5,"o":111,"price":130,"spec":"850","id":"mx1hua0c1guh","stock":12},
+            {"bc":"Cupc2632","cat":"紙碗","cost":17.5,"o":112,"price":0,"spec":"紙湯杯蓋2632","id":"mx420peoybqk","stock":20},
+            {"bc":"Cupc8511","cat":"紙碗","cost":35,"o":113,"price":0,"spec":"紙湯杯蓋8511","id":"mx420peo99u4","stock":24},
+            {"bc":"","cat":"紙碗","cost":20,"grp":"","o":114,"price":0,"spec":"紙湯杯蓋520","id":"mx8cswn831wh","stock":14},
+            {"bc":"","cat":"橡皮筋","cost":30,"o":115,"price":35,"spec":"小","id":"mx1hxg8naa87","stock":15},
+            {"bc":"","cat":"橡皮筋","cost":30,"o":116,"price":35,"spec":"中","id":"mx1hxg8nm8vm","stock":14},
+            {"bc":"","cat":"橡皮筋","cost":30,"o":117,"price":35,"spec":"大","id":"mx1hxg8n9rx7","stock":13},
+            {"bc":"","cat":"繩子","cost":45,"o":118,"price":60,"spec":"汽水用","id":"mx1ivje4j2sv","stock":0},
+            {"bc":"","cat":"繩子","cost":45,"o":119,"price":60,"spec":"市場用","id":"mx1ivje4bzp3","stock":30},
+            {"bc":"","cat":"繩子","cost":45,"o":120,"price":60,"spec":"市場用 紫","id":"mx1ivje46412","stock":29},
+            {"bc":"","cat":"小天使提圈","cost":20,"o":121,"price":35,"spec":"無頭","id":"mx2hqaudmtxt","stock":77},
+            {"bc":"","cat":"小天使提圈","cost":40,"o":122,"price":50,"spec":"有頭","id":"mx2hqaud5iha","stock":54},
+            {"bc":"","cat":"茶籽粉","cost":77,"o":123,"price":110,"spec":"包","id":"mx2hs3am65cr","stock":23},
+            {"bc":"4711049230070","cat":"南亞保鮮膜","cost":0,"o":124,"price":65,"spec":"200呎","id":"mx2ht3dwsu5h","stock":26},
+            {"bc":"PIPEI","cat":"吸管","cost":29,"o":125,"price":40,"spec":"直","id":"mx2lqppasbbf","stock":19},
+            {"bc":"PIPEL","cat":"吸管","cost":29,"o":126,"price":40,"spec":"彎頭","id":"mx2lqppbcqfx","stock":0},
+            {"bc":"","cat":"便當盒ㄧ體大","cost":110,"o":127,"price":170,"spec":"條100個","id":"mx2mvezec45z","stock":2},
+            {"bc":"","cat":"便當盒ㄧ體大","cost":1.1,"o":128,"price":3,"spec":"個","id":"mx2mvezgte7f","stock":-40},
+            {"bc":"","cat":"紅碗","cost":40,"o":129,"price":50,"spec":"小","id":"mx41ngw8sozz","stock":7},
+            {"bc":"","cat":"紅碗","cost":40,"o":130,"price":50,"spec":"大","id":"mx41ngw8dclf","stock":20},
+            {"bc":"","cat":"自訂金額","cost":30,"o":131,"price":30,"spec":"30","id":"mx1f6ofqr2vu","stock":0},
+            {"bc":"","cat":"自訂金額","cost":35,"o":132,"price":35,"spec":"35","id":"mx1f6ofq95p5","stock":-1},
+            {"bc":"","cat":"自訂金額","cost":40,"o":133,"price":40,"spec":"40","id":"mx1f6ofqx75r","stock":0},
+            {"bc":"","cat":"自訂金額","cost":45,"o":134,"price":45,"spec":"45","id":"mx1f6ofquoif","stock":-1},
+            {"bc":"","cat":"自訂金額","cost":50,"o":135,"price":50,"spec":"50","id":"mx1f6ofqsdzn","stock":0},
+            {"bc":"","cat":"自訂金額","cost":0,"o":136,"price":0,"spec":"55","id":"mx1f6ofqkakm","stock":0},
+            {"bc":"","cat":"自訂金額","cost":60,"o":137,"price":60,"spec":"60","id":"mx1f6ofqehrc","stock":0},
+            {"bc":"","cat":"自訂金額","cost":80,"o":138,"price":80,"spec":"80","id":"mx1f6ofqqp6p","stock":0},
+            {"bc":"","cat":"自訂金額","cost":110,"o":139,"price":110,"spec":"110","id":"mx1f6ofqi18w","stock":0},
+            {"bc":"","cat":"自訂金額","cost":120,"o":140,"price":120,"spec":"120","id":"mx1f6ofqvv8d","stock":0},
+            {"bc":"","cat":"自訂金額","cost":130,"o":141,"price":130,"spec":"130","id":"mx1f6ofqf4y3","stock":0},
+            {"bc":"","cat":"自訂金額","cost":150,"o":142,"price":150,"spec":"150","id":"mx1f6ofqpyuo","stock":0},
+            {"bc":"","cat":"自訂金額","cost":160,"o":143,"price":160,"spec":"160","id":"mx1f6ofqfp7r","stock":0},
+            {"bc":"","cat":"進貨折扣（調整）","cost":-1,"o":144,"price":-1,"spec":"現金","id":"mx2jrjq8hq9f","stock":8},
+            {"bc":"","cat":"手套","cost":0,"grp":"","o":145,"price":30,"spec":"手扒雞","id":"mx9xd71mryha","stock":-2},
+            {"bc":"","cat":"手套","cost":0,"grp":"","o":146,"price":30,"spec":"棉質","id":"mx9xd71nttxt","stock":0},
+            {"bc":"","cat":"透明盒","cost":140,"grp":"","o":147,"price":165,"spec":"水餃盒","id":"mxb1nqpwx9a6","stock":5}
+        ];
+
+        // 定義七大分類 Tabs
+        const CATEGORIES = [
+            { id: 'all', label: '全部商品', icon: 'fa-border-all' },
+            { id: 'heat', label: '耐熱袋', icon: 'fa-fire-flame-curved' },
+            { id: 'handle', label: '手提袋', icon: 'fa-bag-shopping' },
+            { id: 'clear_zip', label: '透明袋與夾鏈袋', icon: 'fa-box-archive' },
+            { id: 'roll_trash', label: '捲筒袋與垃圾袋', icon: 'fa-dumpster' },
+            { id: 'dining', label: '餐飲免洗用品', icon: 'fa-utensils' },
+            { id: 'supplies', label: '耗材與其他', icon: 'fa-tape' }
+        ];
+
+        // ==========================================
+        // 2. 全域狀態管理
+        // ==========================================
+        let products = [];
+        let cart = {}; // { productId: quantity }
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let toastTimer = null;
+        let logoTapCount = 0;
+        let logoTapTimer = null;
+
+        // 隱藏後台觸發：連續點擊左上角店名 LOGO 5 下開啟
+        function handleLogoSecretTap() {
+            logoTapCount++;
+            if (logoTapTimer) clearTimeout(logoTapTimer);
+            if (logoTapCount >= 5) {
+                logoTapCount = 0;
+                openAdminModal();
+                return;
+            }
+            logoTapTimer = setTimeout(() => {
+                logoTapCount = 0;
+            }, 1500);
+        }
+
+        // ==========================================
+        // 3. 智慧資料清洗與分類映射
+        // ==========================================
+        function mapProductToTab(cat, spec) {
+            if (!cat) return 'supplies';
+            if (cat.includes('耐熱')) {
+                if (spec && spec.includes('杯袋')) return 'supplies';
+                return 'heat';
+            }
+            if (cat.includes('提袋')) return 'handle';
+            if (cat.includes('透明袋') || cat.includes('夾鏈袋')) return 'clear_zip';
+            if (cat.includes('捲筒') || cat.includes('垃圾袋')) return 'roll_trash';
+            if (['透明盒', '紙杯', '紙碗', '湯匙', '筷子', '吸管', '便當盒', '紅碗'].some(k => cat.includes(k))) {
+                return 'dining';
+            }
+            return 'supplies';
+        }
+
+        function cleanAndLoadProducts(rawArray) {
+            const excludedCats = ['自訂金額', '進貨折扣（調整）'];
+            
+            const rawMap = {};
+            rawArray.forEach(item => { rawMap[item.id] = item; });
+
+            const cleaned = rawArray
+                .filter(item => {
+                    if (!item || !item.cat) return false;
+                    if (excludedCats.includes(item.cat.trim())) return false;
+                    if (typeof item.price !== 'number' || item.price <= 0) return false;
+                    return true;
+                })
+                .map(item => {
+                    let displaySpec = item.spec || '';
+                    let hasLidBadge = false;
+                    if (item.cat === '紙碗' && Array.isArray(item.combo) && item.combo.length > 0) {
+                        const comboTarget = rawMap[item.combo[0].id];
+                        if (comboTarget && comboTarget.spec && comboTarget.spec.includes('蓋')) {
+                            hasLidBadge = true;
+                        }
+                    }
+
+                    return {
+                        id: item.id,
+                        bc: item.bc || '',
+                        cat: item.cat.trim(),
+                        spec: displaySpec,
+                        price: item.price,
+                        stock: typeof item.stock === 'number' ? item.stock : 0,
+                        order: item.o || 999,
+                        tabId: mapProductToTab(item.cat.trim(), displaySpec),
+                        hasLidBadge: hasLidBadge
+                    };
+                })
+                .sort((a, b) => a.order - b.order);
+
+            products = cleaned;
+        }
+
+        // ==========================================
+        // 4. 初始化與本地儲存讀取
+        // ==========================================
+        function initApp() {
+            const savedProducts = localStorage.getItem('tiger_store_products');
+            const savedSourceName = localStorage.getItem('tiger_store_source_name');
+            if (savedProducts) {
+                try {
+                    const parsed = JSON.parse(savedProducts);
+                    cleanAndLoadProducts(parsed);
+                    document.getElementById('dataSourceStatus').textContent = `目前使用：${savedSourceName || '自訂匯入備份檔'}`;
+                } catch (e) {
+                    cleanAndLoadProducts(DEFAULT_RAW_PRODUCTS);
+                }
+            } else {
+                cleanAndLoadProducts(DEFAULT_RAW_PRODUCTS);
+            }
+
+            // 讀取上次未結帳的購物車與顧客資料
+            try {
+                const savedCart = localStorage.getItem('tiger_store_cart');
+                if (savedCart) cart = JSON.parse(savedCart);
+                const savedCust = localStorage.getItem('tiger_store_cust_name');
+                if (savedCust) document.getElementById('customerName').value = savedCust;
+                const savedPhone = localStorage.getItem('tiger_store_cust_phone');
+                if (savedPhone) document.getElementById('customerPhone').value = savedPhone;
+            } catch (e) {
+                cart = {};
+            }
+
+            renderCategoryTabs();
+            renderProducts();
+            updateCartUI();
+        }
+
+        function saveCartState() {
+            try {
+                localStorage.setItem('tiger_store_cart', JSON.stringify(cart));
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 5. 渲染分類標籤與商品卡片
+        // ==========================================
+        function renderCategoryTabs() {
+            const container = document.getElementById('categoryTabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = currentCategory === cat.id;
+                const activeClasses = isActive
+                    ? 'bg-tiger-navy text-white shadow-sm ring-2 ring-tiger-navy/20'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                return `
+                    <button 
+                        onclick="selectCategory('${cat.id}')"
+                        class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition active:scale-95 ${activeClasses}"
+                    >
+                        <i class="fa-solid ${cat.icon} text-xs ${isActive ? 'text-tiger-yellow' : 'text-slate-400'}"></i>
+                        <span>${cat.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            currentCategory = catId;
+            renderCategoryTabs();
+            renderProducts();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderProducts();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            handleSearch('');
+            input.focus();
+        }
+
+        function resetFilters() {
+            currentCategory = 'all';
+            clearSearch();
+            renderCategoryTabs();
+            renderProducts();
+        }
+
+        function getStockBadgeHTML(stock) {
+            if (stock > 10) {
+                return `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>現貨充足
+                </span>`;
+            } else if (stock >= 1 && stock <= 10) {
+                return `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">
+                    <i class="fa-solid fa-fire text-[10px] text-amber-500"></i>剩餘 ${stock} 件
+                </span>`;
+            } else {
+                return `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-orange-50 text-tiger-orange border border-orange-200">
+                    <i class="fa-solid fa-clock-rotate-left text-[10px]"></i>補貨中／可預訂
+                </span>`;
+            }
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countBadge = document.getElementById('productCountBadge');
+
+            const filtered = products.filter(p => {
+                const matchCat = currentCategory === 'all' || p.tabId === currentCategory;
+                if (!matchCat) return false;
+                if (!searchQuery) return true;
+                
+                const fullText = `${p.cat} ${p.spec} ${p.bc}`.toLowerCase();
+                return fullText.includes(searchQuery);
+            });
+
+            countBadge.textContent = `共 ${filtered.length} 項`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(p => {
+                const qty = cart[p.id] || 0;
+                const isSelected = qty > 0;
+                const cardBorder = isSelected 
+                    ? 'border-tiger-orange ring-2 ring-tiger-orange/20 bg-orange-50/20' 
+                    : 'border-slate-200/90 bg-white';
+
+                return `
+                    <div class="rounded-2xl border p-3.5 shadow-xs transition-all flex flex-col justify-between ${cardBorder}">
+                        <div>
+                            <!-- 頂部：品名與庫存狀態 -->
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-xs font-bold text-tiger-blue bg-blue-50 px-2 py-0.5 rounded-md">
+                                    ${p.cat}
+                                </span>
+                                ${getStockBadgeHTML(p.stock)}
+                            </div>
+
+                            <!-- 中段：規格大字與附蓋標註 -->
+                            <div class="mt-2 flex items-center flex-wrap gap-1.5">
+                                <h3 class="text-lg font-black text-slate-800 leading-snug">
+                                    ${p.spec || p.cat}
+                                </h3>
+                                ${p.hasLidBadge ? `<span class="bg-tiger-yellow text-tiger-navy text-xs font-black px-2 py-0.5 rounded-md shadow-2xs">含蓋</span>` : ''}
+                                ${p.bc ? `<span class="text-[11px] text-slate-400 font-mono">#${p.bc}</span>` : ''}
+                            </div>
+                        </div>
+
+                        <!-- 底部：售價與數量加減器 -->
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-tiger-orange">NT$</span>
+                                <span class="text-xl font-black text-slate-900">${p.price}</span>
+                            </div>
+
+                            <!-- 數量控制器 -->
+                            <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200/80">
+                                <button 
+                                    onclick="changeQty('${p.id}', -1)" 
+                                    class="w-9 h-9 rounded-lg flex items-center justify-center font-black text-lg transition active:scale-90 ${qty > 0 ? 'bg-white text-slate-700 shadow-2xs hover:bg-slate-50' : 'text-slate-300 cursor-not-allowed'}"
+                                    ${qty === 0 ? 'disabled' : ''}
+                                    aria-label="減少數量"
+                                >
+                                    <i class="fa-solid fa-minus text-xs"></i>
+                                </button>
+
+                                <input 
+                                    type="number" 
+                                    min="0" 
+                                    max="9999"
+                                    value="${qty}" 
+                                    onchange="setQty('${p.id}', this.value)"
+                                    onfocus="this.select()"
+                                    aria-label="輸入購買數量"
+                                    class="w-12 text-center bg-transparent font-black text-base text-tiger-navy focus:outline-none focus:bg-white focus:rounded-md"
+                                >
+
+                                <button 
+                                    onclick="changeQty('${p.id}', 1)" 
+                                    class="w-9 h-9 rounded-lg bg-tiger-orange hover:bg-tiger-orangeHover text-white shadow-2xs flex items-center justify-center font-black text-lg transition active:scale-90"
+                                    aria-label="增加數量"
+                                >
+                                    <i class="fa-solid fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 6. 購物車數量計算與 UI 更新
+        // ==========================================
+        function changeQty(productId, delta) {
+            const current = cart[productId] || 0;
+            const next = Math.max(0, current + delta);
+            if (next === 0) {
+                delete cart[productId];
+            } else {
+                cart[productId] = next;
+            }
+            saveCartState();
+            renderProducts();
+            updateCartUI();
+            if (!document.getElementById('cartDrawer').classList.contains('translate-y-full')) {
+                renderCartDrawerItems();
+            }
+        }
+
+        function setQty(productId, rawValue) {
+            let parsed = parseInt(rawValue, 10);
+            if (isNaN(parsed) || parsed <= 0) {
+                delete cart[productId];
+            } else {
+                cart[productId] = Math.min(9999, parsed);
+            }
+            saveCartState();
+            renderProducts();
+            updateCartUI();
+            if (!document.getElementById('cartDrawer').classList.contains('translate-y-full')) {
+                renderCartDrawerItems();
+            }
+        }
+
+        function getCartSummary() {
+            let totalQty = 0;
+            let totalPrice = 0;
+            const items = [];
+
+            products.forEach(p => {
+                const q = cart[p.id];
+                if (q && q > 0) {
+                    const subtotal = p.price * q;
+                    totalQty += q;
+                    totalPrice += subtotal;
+                    items.push({
+                        ...p,
+                        qty: q,
+                        subtotal: subtotal
+                    });
+                }
+            });
+
+            return { items, totalQty, totalPrice };
+        }
+
+        function updateCartUI() {
+            const { items, totalQty, totalPrice } = getCartSummary();
+            document.getElementById('cartTotalQtyBadge').textContent = totalQty;
+            document.getElementById('cartTotalPrice').textContent = totalPrice.toLocaleString();
+            document.getElementById('drawerItemCount').textContent = `${items.length} 項商品`;
+            document.getElementById('drawerTotalQty').textContent = totalQty;
+            document.getElementById('drawerTotalPrice').textContent = totalPrice.toLocaleString();
+        }
+
+        // ==========================================
+        // 7. 購物車抽屜開關與內容渲染
+        // ==========================================
+        function openCartDrawer() {
+            const { items } = getCartSummary();
+            if (items.length === 0) {
+                showToast('購物車還是空的喔！請先挑選商品', 'warning');
+                return;
+            }
+            renderCartDrawerItems();
+            const backdrop = document.getElementById('cartDrawerBackdrop');
+            const drawer = document.getElementById('cartDrawer');
+            backdrop.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                drawer.classList.remove('translate-y-full');
+            });
+        }
+
+        function closeCartDrawer() {
+            const backdrop = document.getElementById('cartDrawerBackdrop');
+            const drawer = document.getElementById('cartDrawer');
+            drawer.classList.add('translate-y-full');
+            setTimeout(() => {
+                backdrop.classList.add('hidden');
+            }, 280);
+        }
+
+        function renderCartDrawerItems() {
+            const { items } = getCartSummary();
+            const container = document.getElementById('cartItemsContainer');
+
+            if (items.length === 0) {
+                closeCartDrawer();
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                const lidText = item.hasLidBadge ? ' (含蓋)' : '';
+                const reserveTag = item.stock <= 0 ? `<span class="text-[10px] bg-orange-100 text-tiger-orange font-bold px-1.5 py-0.5 rounded ml-1">預訂</span>` : '';
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold text-tiger-blue truncate">${item.cat}${reserveTag}</div>
+                            <div class="text-base font-black text-slate-800 truncate">${item.spec}${lidText}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">
+                                單價 NT$${item.price} × ${item.qty} = <span class="font-bold text-slate-800">NT$${item.subtotal.toLocaleString()}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center bg-white rounded-xl p-1 border border-slate-200 shrink-0">
+                            <button onclick="changeQty('${item.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center active:scale-90">
+                                <i class="fa-solid fa-minus text-xs"></i>
+                            </button>
+                            <input 
+                                type="number" 
+                                value="${item.qty}" 
+                                onchange="setQty('${item.id}', this.value)"
+                                onfocus="this.select()"
+                                class="w-11 text-center font-black text-sm text-tiger-navy focus:outline-none"
+                            >
+                            <button onclick="changeQty('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-tiger-orange text-white flex items-center justify-center active:scale-90">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function confirmClearCart() {
+            document.getElementById('confirmModal').classList.remove('hidden');
+            document.getElementById('confirmModal').classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('flex');
+        }
+
+        function executeClearCart() {
+            cart = {};
+            saveCartState();
+            renderProducts();
+            updateCartUI();
+            closeConfirmModal();
+            closeCartDrawer();
+            showToast('已清空採購清單', 'info');
+        }
+
+        // ==========================================
+        // 8. LINE 訂單排版生成、複製與喚起傳送
+        // ==========================================
+        function highlightFieldError(inputEl) {
+            inputEl.focus();
+            inputEl.classList.add('ring-2', 'ring-red-400', 'border-red-500');
+            setTimeout(() => {
+                inputEl.classList.remove('ring-2', 'ring-red-400', 'border-red-500');
+            }, 2200);
+        }
+
+        function validateAndBuildOrderText() {
+            const { items, totalQty, totalPrice } = getCartSummary();
+            if (items.length === 0) {
+                showToast('請先選擇要購買的商品！', 'warning');
+                return null;
+            }
+
+            const custInput = document.getElementById('customerName');
+            const customerName = custInput.value.trim();
+            if (!customerName) {
+                highlightFieldError(custInput);
+                showToast('請填寫「店家或顧客稱呼」方便老闆備貨喔！', 'warning');
+                return null;
+            }
+
+            const phoneInput = document.getElementById('customerPhone');
+            const customerPhone = phoneInput.value.trim();
+            if (!customerPhone) {
+                highlightFieldError(phoneInput);
+                showToast('請填寫「聯絡電話或聯絡方式」方便老闆聯繫喔！', 'warning');
+                return null;
+            }
+
+            // 記住顧客稱呼與聯絡方式，下次自動帶入
+            try {
+                localStorage.setItem('tiger_store_cust_name', customerName);
+                localStorage.setItem('tiger_store_cust_phone', customerPhone);
+            } catch (e) {}
+
+            const deliveryEl = document.querySelector('input[name="deliveryMethod"]:checked');
+            const deliveryMethod = deliveryEl ? deliveryEl.value : '店面自取';
+            const note = document.getElementById('orderNote').value.trim();
+
+            // 取得目前格式化時間
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            const timeStr = `${yyyy}/${mm}/${dd} ${hh}:${min}`;
+
+            // 組合純文字訂單
+            let lines = [];
+            lines.push(`🛍️【六合商店｜線上叫貨單】`);
+            lines.push(`📅 時間：${timeStr}`);
+            lines.push(`👤 顧客：${customerName}`);
+            lines.push(`📞 聯絡：${customerPhone}`);
+            lines.push(`🚚 方式：${deliveryMethod}`);
+            if (note) {
+                lines.push(`📝 備註：${note}`);
+            }
+            lines.push(`----------------------`);
+
+            items.forEach((item, idx) => {
+                const lidStr = item.hasLidBadge ? '(含蓋)' : '';
+                const reserveStr = item.stock <= 0 ? '[預訂]' : '';
+                lines.push(`${idx + 1}. ${item.cat} ${item.spec}${lidStr}${reserveStr}`);
+                lines.push(`   $${item.price} × ${item.qty} = $${item.subtotal.toLocaleString()}`);
+            });
+
+            lines.push(`----------------------`);
+            lines.push(`📦 總件數：${totalQty} 件`);
+            lines.push(`💰 總金額：NT$ ${totalPrice.toLocaleString()}`);
+            lines.push(`請老闆幫我確認庫存與備貨，謝謝！`);
+
+            return lines.join('\n');
+        }
+
+        async function copyTextToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch (e) {}
+            }
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = text;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.left = '-9999px';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            tempTextarea.setSelectionRange(0, 99999);
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (e) {
+                ok = false;
+            } finally {
+                document.body.removeChild(tempTextarea);
+            }
+            return ok;
+        }
+
+        async function copyOrderToClipboard() {
+            const orderText = validateAndBuildOrderText();
+            if (!orderText) return;
+
+            const successful = await copyTextToClipboard(orderText);
+            if (successful) {
+                showToast('已複製訂單！請直接到 LINE 聊天室貼上傳送', 'success');
+            } else {
+                showToast('複製失敗，請嘗試直接點選開啟 LINE 傳送', 'warning');
+            }
+        }
+
+        async function sendOrderViaLine() {
+            const orderText = validateAndBuildOrderText();
+            if (!orderText) return;
+
+            // 先自動複製一份訂單文字到剪貼簿，確保萬一手機未安裝 LINE 也能直接貼上
+            await copyTextToClipboard(orderText);
+
+            // 使用 LINE 官方通用分享網址
+            const encodedText = encodeURIComponent(orderText);
+            const lineShareUrl = `https://line.me/R/share?text=${encodedText}`;
+            
+            showToast('訂單已複製！正在開啟 LINE 選擇「六合商店」傳送...', 'success');
+            setTimeout(() => {
+                const win = window.open(lineShareUrl, '_blank');
+                if (!win) {
+                    window.location.href = lineShareUrl;
+                }
+            }, 400);
+        }
+
+        // ==========================================
+        // 9. 老闆後台小工具（匯入進銷存 JSON）
+        // ==========================================
+        function openAdminModal() {
+            document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('adminAuthSection').classList.remove('hidden');
+            document.getElementById('adminUploadSection').classList.add('hidden');
+            const modal = document.getElementById('adminModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('adminModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPassword() {
+            const pwdInput = document.getElementById('adminPasswordInput');
+            const normalizedPwd = pwdInput.value.trim().replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+            if (normalizedPwd === '8888') {
+                document.getElementById('adminAuthSection').classList.add('hidden');
+                document.getElementById('adminUploadSection').classList.remove('hidden');
+                showToast('驗證成功！請選擇進銷存 JSON 檔案', 'success');
+            } else {
+                showToast('管理密碼錯誤，請重新輸入', 'warning');
+            }
+        }
+
+        function handleJsonUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const jsonData = JSON.parse(e.target.result);
+                    if (!jsonData || !Array.isArray(jsonData.p)) {
+                        showToast('檔案格式不符！找不到商品清單 (p 區塊)', 'warning');
+                        return;
+                    }
+
+                    cleanAndLoadProducts(jsonData.p);
+                    localStorage.setItem('tiger_store_products', JSON.stringify(jsonData.p));
+                    localStorage.setItem('tiger_store_source_name', file.name);
+                    
+                    document.getElementById('dataSourceStatus').textContent = `目前使用：${file.name}`;
+                    renderProducts();
+                    updateCartUI();
+                    closeAdminModal();
+                    showToast(`匯入成功！已更新 ${products.length} 項商品與最新庫存`, 'success');
+                } catch (err) {
+                    showToast('JSON 檔案解析失敗，請確認檔案是否完整', 'warning');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function resetToDefaultData() {
+            localStorage.removeItem('tiger_store_products');
+            localStorage.removeItem('tiger_store_source_name');
+            cleanAndLoadProducts(DEFAULT_RAW_PRODUCTS);
+            document.getElementById('dataSourceStatus').textContent = '目前使用：系統內建備份資料';
+            renderProducts();
+            updateCartUI();
+            showToast('已還原為系統內建商品資料', 'info');
+        }
+
+        // ==========================================
+        // 10. 自訂 Toast 通知工具
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const toastBox = document.getElementById('toastBox');
+            const toastText = document.getElementById('toastText');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastText.textContent = message;
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-tiger-yellow text-base';
+            } else if (type === 'warning') {
+                toastIcon.className = 'fa-solid fa-triangle-exclamation text-tiger-orange text-base';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-blue-300 text-base';
+            }
+
+            toastBox.classList.remove('opacity-0', '-translate-y-2');
+            toastBox.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBox.classList.remove('opacity-100', 'translate-y-0');
+                toastBox.classList.add('opacity-0', '-translate-y-2');
+            }, 3000);
+        }
+
+        // 啟動應用程式
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
